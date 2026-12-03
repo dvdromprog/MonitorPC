@@ -1,0 +1,6 @@
+{
+  "name": "ПульсСистемы",
+  "description": "Платформа для мониторинга ресурсов компьютера и статистического анализа телеметрии в реальном времени.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
