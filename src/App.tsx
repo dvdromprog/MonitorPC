@@ -13,7 +13,9 @@ import {
   type ConfigSectionId,
 } from './components/BlockConfigurator.tsx';
 import { HudOverlayPreview } from './components/HudOverlayPreview.tsx';
+import { StuttersView } from './components/StuttersView.tsx';
 import { useFrameMetrics } from './hooks/useFrameMetrics.ts';
+import { useStutterRecorder } from './hooks/useStutterRecorder.ts';
 import { useTelemetryStream } from './hooks/useTelemetryStream.ts';
 import {
   DEFAULT_OVERLAY_CONFIG,
@@ -32,7 +34,7 @@ declare global {
   }
 }
 
-type SubView = 'overlay' | 'settings';
+type SubView = 'overlay' | 'settings' | 'stutters';
 
 const STORAGE_KEY = 'puls_overlay_config_v2';
 
@@ -89,6 +91,18 @@ export default function App() {
   } = useTelemetryStream();
 
   const frameMetrics = useFrameMetrics(isPaused);
+
+  const {
+    stutters,
+    clearStutters,
+    exportStuttersCsv,
+    triggerTestRenderStutter,
+  } = useStutterRecorder({
+    frameMetrics,
+    snapshots,
+    config: appliedConfig,
+    isPaused,
+  });
 
   useEffect(() => {
     document.documentElement.classList.add('dark');
@@ -206,7 +220,7 @@ export default function App() {
       <header className="h-14 px-4 sm:px-6 border-b border-white/[0.08] bg-[#0D0E11] flex items-center justify-between gap-4 sticky top-0 z-30">
         <div className="flex items-center gap-2.5 text-base font-bold tracking-tight text-white whitespace-nowrap shrink-0">
           <Activity className="w-5 h-5 text-[#FF6B00] shrink-0" />
-          <span>ПульсСистемы</span>
+          <span>GameMonitor</span>
         </div>
 
         <nav
@@ -266,7 +280,7 @@ export default function App() {
 
       {/* Main Content */}
       <main className="flex-1 w-full max-w-[1120px] mx-auto px-4 sm:px-6 py-5 space-y-5">
-        {/* SubView Tabs (only Оверлей & Настройка) + Stress Test Toolbar */}
+        {/* SubView Tabs (Оверлей | Настройка | Статтеры) + Stress Test Toolbar */}
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-center p-1 rounded-xl bg-[#0D0E11] border border-white/[0.08]">
             <button
@@ -293,6 +307,22 @@ export default function App() {
               {changedCount > 0 && (
                 <span className="ml-1.5 font-mono tabular-nums text-xs opacity-90">
                   ({changedCount})
+                </span>
+              )}
+            </button>
+            <button
+              type="button"
+              onClick={() => setSubView('stutters')}
+              className={`px-4 py-1.5 text-sm font-medium rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                subView === 'stutters'
+                  ? 'bg-[#FF6B00] text-white'
+                  : 'text-[#8E929B] hover:text-white'
+              }`}
+            >
+              Статтеры
+              {stutters.length > 0 && (
+                <span className="ml-1.5 font-mono tabular-nums text-xs opacity-90">
+                  ({stutters.length})
                 </span>
               )}
             </button>
@@ -385,6 +415,9 @@ export default function App() {
               latest={latest}
               systemInfo={systemInfo}
               frameMetrics={frameMetrics}
+              stutterCount={stutters.length}
+              lastStutter={stutters[0] ?? null}
+              onOpenStutters={() => setSubView('stutters')}
             />
           </div>
         )}
@@ -452,6 +485,23 @@ export default function App() {
               onResetDefaults={handleResetDefaults}
             />
           </div>
+        )}
+
+        {/* Sub-view 3: Статтеры (Фиксация и анализ причин) */}
+        {subView === 'stutters' && (
+          <StuttersView
+            stutters={stutters}
+            recordingEnabled={appliedConfig.fps.stutterRecordingEnabled}
+            thresholdMs={appliedConfig.fps.stutterThresholdMs}
+            multiplier={appliedConfig.fps.stutterMultiplier}
+            onClear={clearStutters}
+            onExportCsv={exportStuttersCsv}
+            onTriggerTestStutter={triggerTestRenderStutter}
+            onOpenFpsSettings={() => {
+              setConfigSection('fps');
+              setSubView('settings');
+            }}
+          />
         )}
       </main>
     </div>

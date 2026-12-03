@@ -375,6 +375,26 @@ export function BlockConfigurator({
                   }))
                 }
               />
+              <ToggleRow
+                label="Фиксировать и анализировать статтеры"
+                checked={draft.fps.stutterRecordingEnabled}
+                onChange={(v) =>
+                  onChangeDraft((p) => ({
+                    ...p,
+                    fps: { ...p.fps, stutterRecordingEnabled: v },
+                  }))
+                }
+              />
+              <ToggleRow
+                label="Счётчик статтеров в оверлее"
+                checked={draft.fps.showStuttersInHud}
+                onChange={(v) =>
+                  onChangeDraft((p) => ({
+                    ...p,
+                    fps: { ...p.fps, showStuttersInHud: v },
+                  }))
+                }
+              />
             </div>
           )}
         </div>
@@ -630,6 +650,43 @@ export function BlockConfigurator({
             </div>
           </div>
         )}
+
+        {section === 'fps' && (
+          <div className="px-5 pt-4 pb-3">
+            <div className="text-xs font-medium text-[#717784] tracking-wide pb-2">
+              Параметры фиксации статтеров
+            </div>
+            <div className="divide-y divide-white/[0.06]">
+              <SliderRow
+                label="Порог статтера"
+                unit="мс"
+                value={draft.fps.stutterThresholdMs}
+                min={16}
+                max={100}
+                onChange={(val) =>
+                  onChangeDraft((p) => ({
+                    ...p,
+                    fps: { ...p.fps, stutterThresholdMs: val },
+                  }))
+                }
+              />
+              <SliderRow
+                label="Множитель от нормы"
+                unit="×"
+                value={draft.fps.stutterMultiplier}
+                min={1.5}
+                max={4.0}
+                step={0.5}
+                onChange={(val) =>
+                  onChangeDraft((p) => ({
+                    ...p,
+                    fps: { ...p.fps, stutterMultiplier: val },
+                  }))
+                }
+              />
+            </div>
+          </div>
+        )}
       </div>
 
       {/* Bottom Sticky Action Bar matching mockup */}
@@ -792,6 +849,7 @@ function SliderRow({
   value,
   min,
   max,
+  step = 1,
   onChange,
 }: {
   label: string;
@@ -799,9 +857,10 @@ function SliderRow({
   value: number;
   min: number;
   max: number;
+  step?: number;
   onChange: (val: number) => void;
 }) {
-  const pct = Math.min(100, Math.max(0, ((value - min) / Math.max(1, max - min)) * 100));
+  const pct = Math.min(100, Math.max(0, ((value - min) / Math.max(1e-3, max - min)) * 100));
 
   return (
     <div className="py-3.5 flex items-center justify-between gap-4">
@@ -821,6 +880,7 @@ function SliderRow({
             type="range"
             min={min}
             max={max}
+            step={step}
             value={value}
             onChange={(e) => onChange(Number(e.target.value))}
             aria-label={label}
@@ -839,7 +899,7 @@ function SliderRow({
         </div>
 
         <span className="w-14 text-right font-mono tabular-nums text-sm text-white shrink-0">
-          {value} {unit}
+          {step < 1 ? value.toFixed(1) : value} {unit}
         </span>
       </div>
     </div>

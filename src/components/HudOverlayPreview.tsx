@@ -1,12 +1,15 @@
 import type { FrameMetrics } from '../hooks/useFrameMetrics.ts';
 import type { OverlayConfig } from '../types/overlayConfig.ts';
-import type { SystemInfo, TelemetrySnapshot } from '../types/telemetry.ts';
+import type { StutterEvent, SystemInfo, TelemetrySnapshot } from '../types/telemetry.ts';
 
 interface HudOverlayPreviewProps {
   config: OverlayConfig;
   latest: TelemetrySnapshot | null;
   systemInfo: SystemInfo | null;
   frameMetrics: FrameMetrics;
+  stutterCount?: number;
+  lastStutter?: StutterEvent | null;
+  onOpenStutters?: () => void;
 }
 
 export function HudOverlayPreview({
@@ -14,6 +17,9 @@ export function HudOverlayPreview({
   latest,
   systemInfo,
   frameMetrics,
+  stutterCount = 0,
+  lastStutter = null,
+  onOpenStutters,
 }: HudOverlayPreviewProps) {
   const { gpu, cpu, ram, disk, fps } = config;
 
@@ -112,6 +118,19 @@ export function HudOverlayPreview({
               <div className="mt-0.5 text-[13px] text-white/80 truncate">
                 Окно: <span className="font-mono">{windowName}</span>
               </div>
+            )}
+            {fps.showStuttersInHud && (
+              <button
+                type="button"
+                onClick={onOpenStutters}
+                className="mt-1 text-left text-[12px] font-mono tabular-nums text-white/75 hover:text-white transition-colors cursor-pointer block"
+              >
+                Статтеры:{' '}
+                <span className={stutterCount > 0 ? 'text-amber-400 font-semibold' : 'text-white/90'}>
+                  {stutterCount}
+                </span>
+                {lastStutter ? ` · ${lastStutter.causeTitle}` : ''}
+              </button>
             )}
           </div>
 
@@ -512,12 +531,37 @@ export function HudOverlayPreview({
               strokeLinejoin="round"
               strokeLinecap="round"
             />
+            {samples.map((ms, i) => {
+              if (
+                !fps.stutterRecordingEnabled ||
+                ms < fps.stutterThresholdMs ||
+                ms < frameMetrics.medianFrameMs * fps.stutterMultiplier
+              ) {
+                return null;
+              }
+              const x = (i / Math.max(1, samples.length - 1)) * W;
+              const norm = Math.min(1, ms / maxMs);
+              const y = H - 6 - norm * (H - 14);
+              return (
+                <circle
+                  key={i}
+                  cx={x}
+                  cy={y}
+                  r={2.5}
+                  fill="#F59E0B"
+                />
+              );
+            })}
           </svg>
-          <div
-            className="mt-1 text-[13px] font-bold font-mono tabular-nums"
-            style={{ color: fps.graphColor }}
-          >
-            {frameMetrics.currentFrameMs.toFixed(1)} ms
+          <div className="mt-1 flex items-center justify-between text-[13px] font-bold font-mono tabular-nums">
+            <span style={{ color: fps.graphColor }}>
+              {frameMetrics.currentFrameMs.toFixed(1)} ms
+            </span>
+            {fps.stutterRecordingEnabled && (
+              <span className="text-[11px] font-normal text-white/45">
+                порог {fps.stutterThresholdMs} ms
+              </span>
+            )}
           </div>
         </div>
       )}

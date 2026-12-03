@@ -22,6 +22,7 @@ import type {
   StressStatus,
   SystemInfo,
   TelemetrySnapshot,
+  TopProcessEntry,
 } from './src/types/telemetry.ts';
 
 const execFileAsync = promisify(execFile);
@@ -116,6 +117,7 @@ let cachedSiDiskMounts: DiskMountStat[] = [];
 let cachedSiDiskIo: DiskIoStat | null = null;
 let cachedSiNetStats: { rx: number; tx: number } | null = null;
 let cachedTopProcessName = 'system';
+let cachedTopProcesses: TopProcessEntry[] = [];
 let cachedNvidiaGpu: GpuTelemetry | null = null;
 let hasNvidiaSmi: boolean | null = null;
 let cachedLhm: LhmSnapshot | null = null;
@@ -393,11 +395,19 @@ async function refreshAsyncSensors() {
     }
 
     if (procs?.list && procs.list.length > 0) {
-      const sorted = [...procs.list].sort((a, b) => (b.cpu || 0) - (a.cpu || 0));
-      const top = sorted.find((p) => p.name && !p.name.toLowerCase().includes('idle'));
-      if (top?.name) {
-        cachedTopProcessName = top.name;
+      const sorted = [...procs.list]
+        .filter((p) => p.name && !p.name.toLowerCase().includes('idle'))
+        .sort((a, b) => (b.cpu || 0) - (a.cpu || 0) || (b.memRss || 0) - (a.memRss || 0));
+      if (sorted[0]?.name) {
+        cachedTopProcessName = sorted[0].name;
       }
+      cachedTopProcesses = sorted.slice(0, 4).map((p) => ({
+        pid: p.pid,
+        name: p.name,
+        cpuPercent: Number((p.cpu || 0).toFixed(1)),
+        memPercent: Number((p.mem || 0).toFixed(1)),
+        rssMb: Math.round((p.memRss || 0) / 1024),
+      }));
     }
   } catch {
     // ignore sensor read failure
@@ -1022,6 +1032,7 @@ function collectSnapshot(): TelemetrySnapshot {
     },
     gpu,
     topProcessName: cachedTopProcessName,
+    topProcesses: cachedTopProcesses,
     sensorSources,
     stress: { ...stressState },
     network,

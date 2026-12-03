@@ -23,7 +23,7 @@ async function createAppWindow() {
     minHeight: 580,
     backgroundColor: '#090A0C',
     autoHideMenuBar: true,
-    title: 'ПульсСистемы — Монитор ПК',
+    title: 'GameMonitor — Монитор ПК',
     webPreferences: {
       preload: path.join(__dirname, 'preload.cjs'),
       contextIsolation: true,

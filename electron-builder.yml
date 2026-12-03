@@ -1,6 +1,6 @@
-appId: com.pulssystemy.monitor
-productName: ПульсСистемы
-copyright: Copyright © 2026 ПульсСистемы
+appId: com.gamemonitor.app
+productName: GameMonitor
+copyright: Copyright © 2026 GameMonitor
 directories:
   output: release
 files:
@@ -17,15 +17,15 @@ win:
     - target: portable
       arch:
         - x64
-  artifactName: PulsSystemy-${version}-${arch}.${ext}
+  artifactName: GameMonitor-${version}-${arch}.${ext}
 nsis:
   oneClick: false
   allowToChangeInstallationDirectory: true
   createDesktopShortcut: true
   createStartMenuShortcut: true
-  shortcutName: ПульсСистемы
+  shortcutName: GameMonitor
   installerLanguages:
     - ru
     - en
 portable:
-  artifactName: PulsSystemy-Portable-${version}-${arch}.exe
+  artifactName: GameMonitor-Portable-${version}-${arch}.exe

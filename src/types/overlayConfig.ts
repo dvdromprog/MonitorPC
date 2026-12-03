@@ -81,6 +81,10 @@ export interface FpsBlockConfig {
   showFrameGraph: boolean;
   graphColor: string;
   customWindowName: string;
+  stutterRecordingEnabled: boolean;
+  showStuttersInHud: boolean;
+  stutterThresholdMs: number;
+  stutterMultiplier: number;
 }
 
 export interface OverlayConfig {
@@ -171,6 +175,10 @@ export const DEFAULT_OVERLAY_CONFIG: OverlayConfig = {
     showFrameGraph: true,
     graphColor: '#EF4444',
     customWindowName: '',
+    stutterRecordingEnabled: true,
+    showStuttersInHud: true,
+    stutterThresholdMs: 28,
+    stutterMultiplier: 2.0,
   },
 };
 

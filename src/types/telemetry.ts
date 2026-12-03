@@ -122,6 +122,48 @@ export interface StressStatus {
   endsAt: number;
 }
 
+export interface TopProcessEntry {
+  pid: number;
+  name: string;
+  cpuPercent: number;
+  memPercent: number;
+  rssMb: number;
+}
+
+export type StutterCauseCategory =
+  | 'cpu'
+  | 'gpu'
+  | 'ram'
+  | 'disk'
+  | 'thermal'
+  | 'render';
+
+export interface StutterEvent {
+  id: string;
+  timestamp: number;
+  frameMs: number;
+  baselineMs: number;
+  severity: 'minor' | 'major' | 'critical';
+  causeCategory: StutterCauseCategory;
+  causeTitle: string;
+  explanation: string;
+  confidence: 'Высокая' | 'Средняя';
+  culpritProcess: TopProcessEntry | null;
+  metricsAtStutter: {
+    cpuPercent: number;
+    maxCorePercent: number;
+    cpuTempC: number;
+    cpuClockMHz: number;
+    gpuPercent: number;
+    gpuTempC: number;
+    vramPercent: number;
+    ramPercent: number;
+    diskMbps: number;
+    diskTempC: number;
+    eventLoopLagMs: number;
+  };
+}
+
 export interface TelemetrySnapshot {
   timestamp: number;
   uptimeSec: number;
@@ -135,6 +177,7 @@ export interface TelemetrySnapshot {
   memory: MemoryBreakdown & { speedMHz: number };
   gpu: GpuTelemetry;
   topProcessName: string;
+  topProcesses: TopProcessEntry[];
   sensorSources: SensorSources;
   stress: StressStatus;
   network: {
