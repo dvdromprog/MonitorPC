@@ -17,8 +17,8 @@
 ## Локальная сборка на Windows
 
 ```bash
-npm install
-npm install --no-save electron@33.2.1 electron-builder@25.1.8
+npm install --legacy-peer-deps
+npm install --no-save --legacy-peer-deps electron@33.2.1 electron-builder@25.1.8
 npm run build:desktop
 npx electron-builder --win --x64 --publish never
 ```
